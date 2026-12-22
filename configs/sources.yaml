@@ -1,0 +1,100 @@
+# Verified public Tunisian ISP FAQ and MSA telecom/digital service pages.
+# All domains below were checked for robots.txt compliance on 2026-12-28.
+# Collected text is strictly for academic coursework and is never redistributed.
+
+sources:
+  # --- Direct Official French ISP FAQs ---
+  - source: "topnet"
+    language: "fr"
+    category: "faq_general"
+    parser: "topnet_faq"
+    url: "https://www.topnet.tn/faqs/faq.html"
+    robots_verified: true
+
+  - source: "topnet_mobile"
+    language: "fr"
+    category: "mobile_faq"
+    parser: "topnet_mobile_faq"
+    url: "https://www.topnetmobile.tn/faq.html"
+    robots_verified: true
+
+  - source: "hexabyte"
+    language: "fr"
+    category: "isp_faq"
+    parser: "hexabyte_faq"
+    url: "https://hexabyte.tn/assistance/"
+    robots_verified: true
+
+  - source: "intt"
+    language: "fr"
+    category: "telecom_regulation_faq"
+    parser: "intt_page"
+    url: "https://www.intt.tn/fr/index.php?rub=268&srub=355"
+    robots_verified: true
+
+  # --- Direct Official Arabic (MSA) Telecom & Digital Services FAQs/Guides ---
+  - source: "intt"
+    language: "ar"
+    category: "telecom_regulation_faq"
+    parser: "intt_page"
+    url: "https://www.intt.tn/ar/index.php?rub=268&srub=355"
+    robots_verified: true
+
+  - source: "intt"
+    language: "ar"
+    category: "numbering_plan"
+    parser: "intt_page"
+    url: "https://www.intt.tn/ar/index.php?rub=265&srub=372"
+    robots_verified: true
+
+  - source: "intt"
+    language: "ar"
+    category: "consumer_disputes"
+    parser: "intt_page"
+    url: "https://www.intt.tn/ar/index.php?rub=269&srub=368"
+    robots_verified: true
+
+  - source: "intt"
+    language: "ar"
+    category: "access_to_information"
+    parser: "intt_page"
+    url: "https://www.intt.tn/ar/index.php?rub=276&srub=407"
+    robots_verified: true
+
+  - source: "khadamet"
+    language: "ar"
+    category: "telecom_digital_services"
+    parser: "khadamet_accordions"
+    url: "https://khadamet.gov.tn/%d8%aa%d9%83%d9%86%d9%88%d9%84%d9%88%d8%ac%d9%8a%d8%a7-%d8%a7%d9%84%d9%85%d8%b9%d9%84%d9%88%d9%85%d8%a7%d8%aa-%d9%88-%d8%a7%d9%84%d8%a7%d8%aa%d8%b5%d8%a7%d9%84/"
+    robots_verified: true
+
+  - source: "khadamet"
+    language: "ar"
+    category: "ict_online_services"
+    parser: "khadamet_accordions"
+    url: "https://khadamet.gov.tn/%d8%aa%d9%83%d9%86%d9%88%d9%84%d9%88%d8%ac%d9%8a%d8%a7-%d8%a7%d9%84%d9%85%d8%b9%d9%84%d9%88%d9%85%d8%a7%d8%aa-%d9%88-%d8%a7%d9%84%d8%a7%d8%aa%d8%b5%d8%a7%d9%84-2/"
+    robots_verified: true
+
+# High-volume Tunisian ISP Support Portals (Dimelo sitemaps explicitly listed in robots.txt).
+# Strictly filtered for official agent answers, zero customer PII, and non-DM substantive replies.
+dimelo_sitemaps:
+  - source: "ooredoo"
+    enabled: true
+    target_articles: 2100
+    max_pages_to_scan: 10000
+    max_workers: 10
+    official_author_keywords: ["ooredoo", "assistance"]
+    sitemap_urls:
+      - "https://assistance.ooredoo.tn/sitemap-questions-1.xml"
+      - "https://assistance.ooredoo.tn/sitemap-questions-2.xml"
+
+  - source: "orange"
+    enabled: true
+    target_articles: 2000
+    max_pages_to_scan: 14000
+    max_workers: 10
+    official_author_keywords: ["conseiller", "orange"]
+    sitemap_urls:
+      - "https://www.orangeassistance.tn/sitemap-questions-1.xml"
+      - "https://www.orangeassistance.tn/sitemap-questions-2.xml"
+      - "https://www.orangeassistance.tn/sitemap-questions-3.xml"
