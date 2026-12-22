@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "darija-retrieval"
+version = "0.1.0"
+description = "Cross-lingual retrieval and reranking for Tunisian Darija/Arabizi queries over French and MSA ISP support articles."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "Mayssam Khlif" },
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,28 @@
+# Python environments & caches
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+build/
+dist/
+
+# Secrets & OS files
+.env
+.DS_Store
+Thumbs.db
+
+# Large artefacts, model weights, and scraped data (not redistributed)
+checkpoints/
+data/raw/
+data/processed/
+data/queries/*.csv
+results/*.json
+results/*.jsonl
+results/*.csv
+results/*.png
+results/figures/*.png
+
+*.zip
