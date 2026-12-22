@@ -1,0 +1,103 @@
+# Default experiment configuration for Darija-to-French/MSA ISP retrieval.
+# Every number in the report should trace back to a saved config and seed.
+
+project:
+  name: "darija-isp-retrieval"
+  seed: 42
+  # Multiple seeds for fine-tuning runs to measure run-to-run variation.
+  training_seeds: [42, 123, 2026]
+
+paths:
+  corpus_raw_dir: "data/raw"
+  corpus_file: "data/processed/articles.jsonl"
+  train_queries_file: "data/queries/train_synthetic.jsonl"
+  dev_queries_file: "data/queries/dev_human.jsonl"
+  test_queries_file: "data/queries/test_human.jsonl"
+  hard_negatives_file: "data/processed/hard_negatives.jsonl"
+  results_dir: "results"
+  checkpoints_dir: "checkpoints"
+
+preprocessing:
+  # Light Arabic normalization unifies alef forms and removes tatweel/diacritics.
+  normalize_arabic: true
+  # Never strip digits: in Arabizi, digits like 3, 7, 9 represent Arabic letters.
+  keep_arabizi_digits: true
+  lowercase_latin: true
+
+bm25:
+  k1: 1.5
+  b: 0.75
+  top_k: 50
+
+dense:
+  # Pretrained models evaluated zero-shot before fine-tuning.
+  pretrained_models:
+    - name: "e5_base"
+      model_id: "intfloat/multilingual-e5-base"
+      query_prefix: "query: "
+      passage_prefix: "passage: "
+      pooling: "mean"
+      max_length: 512
+    - name: "e5_large"
+      model_id: "intfloat/multilingual-e5-large"
+      query_prefix: "query: "
+      passage_prefix: "passage: "
+      pooling: "mean"
+      max_length: 512
+    - name: "bge_m3"
+      model_id: "BAAI/bge-m3"
+      query_prefix: ""
+      passage_prefix: ""
+      pooling: "cls"
+      max_length: 512
+  inference_batch_size: 32
+  top_k: 50
+
+hard_negatives:
+  # Mine hard negatives from the zero-shot pretrained bi-encoder rankings.
+  miner_model_id: "intfloat/multilingual-e5-base"
+  num_negatives_per_query: 4
+  # Candidate pool rank window: skip rank 0-1 if too close, filter near-duplicates.
+  top_k_candidates: 25
+  max_similarity_to_positive: 0.88
+  # Export this many pairs for manual false-negative inspection.
+  manual_review_sample_size: 50
+
+training:
+  # Base model for the main fine-tuning experiments (Colab Pro L4/A100).
+  model_id: "intfloat/multilingual-e5-base"
+  query_prefix: "query: "
+  passage_prefix: "passage: "
+  pooling: "mean"
+  max_query_length: 128
+  max_passage_length: 384
+  # Larger batches on Colab Pro A100/L4 provide richer in-batch negatives.
+  batch_size: 32
+  gradient_accumulation_steps: 1
+  epochs: 5
+  learning_rate: 2.0e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  temperature: 0.05
+  max_grad_norm: 1.0
+  num_hard_negatives: 2
+  use_hard_negatives: true
+  # "auto" selects bf16 on A100/L4, fp16 on T4/RTX 3050, fp32 on CPU.
+  precision: "auto"
+
+reranker:
+  model_id: "BAAI/bge-reranker-v2-m3"
+  top_k_candidates: 20
+  batch_size: 16
+  max_length: 512
+
+evaluation:
+  ks: [1, 3, 5, 10]
+  primary_metric: "ndcg@10"
+  business_metric: "hit@3"
+  bootstrap_samples: 2000
+  confidence_level: 0.95
+  # Near-duplicate leakage threshold between train and dev/test queries.
+  near_duplicate_threshold: 0.80
+  # Fraction of articles held out in the unseen-articles generalization check.
+  held_out_article_ratio: 0.20
