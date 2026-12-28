@@ -1,0 +1,10 @@
+# GPU / Google Colab Pro dependencies (dense retrieval, contrastive training, reranking).
+# Install on Colab with: pip install -r requirements-gpu.txt
+-r requirements.txt
+torch>=2.2.0
+transformers>=4.51.0
+accelerate>=0.33.0
+bitsandbytes>=0.43.0
+sentencepiece>=0.2.0
+protobuf>=4.25.0
+peft>=0.12.0
