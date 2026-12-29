@@ -2,61 +2,6 @@
 
 Cross-script and cross-lingual dense retrieval, contrastive fine-tuning, and cross-encoder reranking for **Tunisian Darija / Arabizi** customer-support queries over **French (97.5%) and Arabic (2.5%)** Tunisian ISP help articles.
 
-- **Author:** Mayssam Khlif (5th Year GI DS — Anglo)
-- **Course:** Natural Language Processing Semester Project (Academic Year 2026–2027)
-- **Instructor:** Dr. Nizar Omheni — Polytechnic Engineering High School
-
----
-
-## Key Results (Locked Human TEST Set, N = 140 Queries, 3,935 Articles)
-
-| System | nDCG@10 [95% CI] | Hit@3 (Business) | MRR | Recall@10 | FR Docs | AR Docs | Arabizi |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `bm25_raw` | `0.2495` `[0.193, 0.306]` | `0.2357` | `0.2101` | `0.3929` | `0.1587` | `0.4612` | `0.1166` |
-| `bm25_transliterate` | `0.2579` `[0.196, 0.320]` | `0.2571` | `0.2404` | `0.3429` | `0.1306` | `0.5551` | `0.1411` |
-| `pretrained_e5_base` (zero-shot) | `0.1976` `[0.138, 0.259]` | `0.1786` | `0.1846` | `0.2571` | `0.0578` | `0.5238` | `0.0769` |
-| `pretrained_bge_m3` (zero-shot) | `0.3487` `[0.284, 0.416]` | `0.3286` | `0.3132` | `0.4857` | `0.2984` | `0.4660` | `0.0652` |
-| **`e5_base_inbatch` (3-seed mean ± std)** | **`0.5851 ± 0.0114`** | **`0.6000 ± 0.0071`** | **`0.5350 ± 0.0155`** | **`0.7667 ± 0.0109`** | **`0.5639`** | **`0.6347`** | **`0.4450`** |
-| `e5_base_hn` (3-seed mean ± std) | `0.5412 ± 0.0167` | `0.5476 ± 0.0149` | `0.4978 ± 0.0160` | `0.7095 ± 0.0230` | `0.5557` | `0.5072` | `0.4311` |
-| `e5_large_lora_seed42` | `0.5505` `[0.480, 0.617]` | `0.5643` | `0.5061` | `0.7214` | `0.5771` | `0.4885` | `0.4152` |
-| `e5_large_lora_seed42_reranked` | `0.5676` `[0.499, 0.635]` | `0.5786` | `0.5222` | `0.7357` | `0.5235` | `0.6704` | `0.3374` |
-
-- Paired randomization tests on `TEST` `nDCG@10` (`seed42`): `e5_base_inbatch_seed42` beats `bm25_raw` by **`+0.3374`** (`p = 0.0002`), zero-shot `pretrained_e5_base` by **`+0.3893`** (`p = 0.0002`), zero-shot `pretrained_bge_m3` by **`+0.2382`** (`p = 0.0002`), and `e5_base_hn_seed42` by **`+0.0401`** (`p = 0.0474`).
-- Held-out unseen-articles generalization check (`e5_base_heldout_seed42`, 20% of DEV articles excluded from training): **`0.4218` nDCG@10**.
-
----
-
-## Repository Structure
-
-```text
-├── configs/
-│   ├── default.yaml               # Centralized hyperparameters, paths, and evaluation settings
-│   └── sources.yaml               # Verified public Tunisian ISP FAQ portals (robots.txt checked)
-├── src/darija_retrieval/
-│   ├── config.py                  # YAML loader and deterministic global seeding
-│   ├── text.py                    # Light Arabic normalization, accent folding, BM25 tokenization
-│   ├── transliteration.py         # Selective rule-based Tunisian Arabizi-to-Arabic transliterator
-│   ├── bm25.py                    # From-scratch Okapi BM25 (verified against rank-bm25 within 1e-10)
-│   ├── metrics.py                 # nDCG@k, Hit@k, Recall@k, MRR, bootstrap 95% CIs, paired tests
-│   ├── data.py                    # Article & Query dataclasses, JSONL I/O, EDA summaries
-│   ├── splits.py                  # Human-only guards, char n-gram leakage filter, held-out split
-│   ├── scraper.py                 # Polite robots.txt-compliant extractor, PII scrubber & dedup
-│   ├── prompts.py                 # Versioned few-shot Tunisian Darija query prompts (v2.0)
-│   ├── query_parsing.py           # 6-gate Tunisian quality validator & deterministic script labeler
-│   ├── synthetic_gen.py           # Multi-backend synthetic query engine (Colab AI, xAI, Groq, HF)
-│   ├── dense.py                   # Multilingual bi-encoder inference (E5-base, E5-large, BGE-M3)
-│   ├── hard_negatives.py          # Hard-negative mining, near-duplicate filter & manual audit CSV
-│   ├── train_biencoder.py         # Custom PyTorch InfoNCE contrastive trainer (+ collision mask & LoRA)
-│   └── reranker.py                # Stage-2 cross-encoder reranker (BAAI/bge-reranker-v2-m3)
-├── scripts/                       # Reproducible CLI entry points for every pipeline stage
-├── notebooks/
-│   └── colab_pro_runner.ipynb     # Executed Google Colab Pro (NVIDIA L4) experiment notebook
-├── tests/                         # Unit tests (28/28 passed on GPU; 27 passed, 1 skipped on CPU)
-├── requirements.txt               # Local CPU dependencies with minimum versions
-├── requirements-gpu.txt           # GPU / Colab Pro dependencies (PyTorch, Transformers, PEFT)
-└── pyproject.toml                 # Editable package metadata and pytest configuration
-```
-
 ---
 
 ## Installation
@@ -83,6 +28,24 @@ pip install -r requirements-gpu.txt
 pip install --no-build-isolation --no-deps -e .
 pytest -v
 ```
+
+---
+
+## Key Results (Locked Human TEST Set, N = 140 Queries, 3,935 Articles)
+
+| System | nDCG@10 [95% CI] | Hit@3 (Business) | MRR | Recall@10 | FR Docs | AR Docs | Arabizi |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `bm25_raw` | `0.2495` `[0.193, 0.306]` | `0.2357` | `0.2101` | `0.3929` | `0.1587` | `0.4612` | `0.1166` |
+| `bm25_transliterate` | `0.2579` `[0.196, 0.320]` | `0.2571` | `0.2404` | `0.3429` | `0.1306` | `0.5551` | `0.1411` |
+| `pretrained_e5_base` (zero-shot) | `0.1976` `[0.138, 0.259]` | `0.1786` | `0.1846` | `0.2571` | `0.0578` | `0.5238` | `0.0769` |
+| `pretrained_bge_m3` (zero-shot) | `0.3487` `[0.284, 0.416]` | `0.3286` | `0.3132` | `0.4857` | `0.2984` | `0.4660` | `0.0652` |
+| **`e5_base_inbatch` (3-seed mean ± std)** | **`0.5851 ± 0.0114`** | **`0.6000 ± 0.0071`** | **`0.5350 ± 0.0155`** | **`0.7667 ± 0.0109`** | **`0.5639`** | **`0.6347`** | **`0.4450`** |
+| `e5_base_hn` (3-seed mean ± std) | `0.5412 ± 0.0167` | `0.5476 ± 0.0149` | `0.4978 ± 0.0160` | `0.7095 ± 0.0230` | `0.5557` | `0.5072` | `0.4311` |
+| `e5_large_lora_seed42` | `0.5505` `[0.480, 0.617]` | `0.5643` | `0.5061` | `0.7214` | `0.5771` | `0.4885` | `0.4152` |
+| `e5_large_lora_seed42_reranked` | `0.5676` `[0.499, 0.635]` | `0.5786` | `0.5222` | `0.7357` | `0.5235` | `0.6704` | `0.3374` |
+
+- Paired randomization tests on `TEST` `nDCG@10` (`seed42`): `e5_base_inbatch_seed42` beats `bm25_raw` by **`+0.3374`** (`p = 0.0002`), zero-shot `pretrained_e5_base` by **`+0.3893`** (`p = 0.0002`), zero-shot `pretrained_bge_m3` by **`+0.2382`** (`p = 0.0002`), and `e5_base_hn_seed42` by **`+0.0401`** (`p = 0.0474`).
+- Held-out unseen-articles generalization check (`e5_base_heldout_seed42`, 20% of DEV articles excluded from training): **`0.4218` nDCG@10**.
 
 ---
 
